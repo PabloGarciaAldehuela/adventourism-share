@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adventourism - Open Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .gymkhana-title {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .message {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 20px auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            margin: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+        }
+
+        .button.secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🎯</div>
+        <h1>Adventourism</h1>
+
+        <!-- Loading state -->
+        <div id="loading">
+            <p class="gymkhana-title" id="gymkhana-name">Loading adventure...</p>
+            <div class="spinner"></div>
+            <p class="message">Opening in the app...</p>
+        </div>
+
+        <!-- App not installed state -->
+        <div id="not-installed" class="hidden">
+            <p class="gymkhana-title" id="gymkhana-name-fallback"></p>
+            <p class="message">
+                You need the Adventourism app to play this adventure!
+            </p>
+            <a href="#" id="play-store-link" class="button">
+                Get the App
+            </a>
+            <p class="footer">
+                Available on Android
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const gymkhanaId = urlParams.get('id');
+        const gymkhanaName = urlParams.get('name') || 'This Adventure';
+
+        // Update gymkhana names
+        document.getElementById('gymkhana-name').textContent = gymkhanaName;
+        document.getElementById('gymkhana-name-fallback').textContent = gymkhanaName;
+
+        // Try to open the app
+        function tryOpenApp() {
+            if (!gymkhanaId) {
+                showFallback();
+                return;
+            }
+
+            // Create deep link
+            const deepLink = `adventourism://gymkhana/${gymkhanaId}`;
+            const playStoreLink = `https://play.google.com/store/apps/details?id=com.grodtindustries.adventourism&referrer=gymkhana_${gymkhanaId}`;
+
+            // Set Play Store link
+            document.getElementById('play-store-link').href = playStoreLink;
+
+            // Try to open the app
+            window.location.href = deepLink;
+
+            // If app doesn't open in 2 seconds, show fallback
+            setTimeout(() => {
+                showFallback();
+            }, 2000);
+
+            // If user returns to page (app didn't open), show fallback
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    showFallback();
+                }
+            });
+        }
+
+        function showFallback() {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('not-installed').classList.remove('hidden');
+        }
+
+        // Start the process
+        tryOpenApp();
+    </script>
+</body>
+</html>
+
