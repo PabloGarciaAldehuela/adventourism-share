@@ -148,6 +148,10 @@
         document.getElementById('gymkhana-name').textContent = gymkhanaName;
         document.getElementById('gymkhana-name-fallback').textContent = gymkhanaName;
 
+        // Track if fallback has been shown
+        let fallbackShown = false;
+        let timeoutId = null;
+
         // Try to open the app
         function tryOpenApp() {
             if (!gymkhanaId) {
@@ -162,23 +166,35 @@
             // Set Play Store link
             document.getElementById('play-store-link').href = playStoreLink;
 
+            // If user returns to page (app didn't open), show fallback
+            const visibilityHandler = () => {
+                if (!document.hidden && !fallbackShown) {
+                    showFallback();
+                }
+            };
+            document.addEventListener('visibilitychange', visibilityHandler);
+
             // Try to open the app
             window.location.href = deepLink;
 
-            // If app doesn't open in 2 seconds, show fallback
-            setTimeout(() => {
+            // If app doesn't open in 2.5 seconds, show fallback
+            timeoutId = setTimeout(() => {
                 showFallback();
-            }, 2000);
-
-            // If user returns to page (app didn't open), show fallback
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) {
-                    showFallback();
-                }
-            });
+                // Remove the event listener if we've already shown the fallback
+                document.removeEventListener('visibilitychange', visibilityHandler);
+            }, 2500);
         }
 
         function showFallback() {
+            if (fallbackShown) {
+                return; // Prevent showing fallback multiple times
+            }
+            fallbackShown = true;
+
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+            }
+
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('not-installed').classList.remove('hidden');
         }
